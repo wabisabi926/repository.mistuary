@@ -136,7 +136,7 @@
         </assets>
     </extension>
 </addon>
-<addon id="service.faststrm" name="FastStrm Service" version="1.5.12" provider-name="wabisabi926">
+<addon id="service.faststrm" name="FastStrm Service" version="1.5.13" provider-name="wabisabi926">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
