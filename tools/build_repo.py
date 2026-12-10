@@ -159,8 +159,36 @@ def clean_tree(src: Path, dst: Path) -> None:
             shutil.copy2(item, dst / item.name)
 
 
-def normalize(addon_src: Path, work: Path) -> tuple[Path, bytes]:
-    """把插件目录重建成 <id>/ 并打包成 <id>-<version>.zip。"""
+def extract_assets(addon_dir: Path, work: Path) -> dict[str, Path]:
+    """按 addon.xml 的 <assets> 抽取图标，统一落到 work/icon.png、work/fanart.jpg。
+
+    Kodi 源在列表里读的是 <datadir>/<addon id>/icon.png 这种固定文件名，
+    不看 addon.xml 里写的相对路径（皮肤是 resources/icon.png，helper 也是），
+    所以必须抽出来重命名放好，否则从源安装的插件全都没图标。
+    """
+    result: dict[str, Path] = {}
+    addon_xml = addon_dir / "addon.xml"
+    tree = ET.parse(addon_xml)
+    assets_node = tree.getroot().find("./extension[@point='xbmc.addon.metadata']/assets")
+    if assets_node is None:
+        return result
+    for tag, target_name in (("icon", "icon.png"), ("fanart", "fanart.jpg")):
+        node = assets_node.find(tag)
+        if node is None or not node.text:
+            continue
+        relative = node.text.strip().replace("\\", "/").lstrip("/")
+        source = addon_dir / relative
+        if not source.is_file():
+            warn(f"{addon_dir.name} 声明的 {tag} 不存在：{relative}")
+            continue
+        dest = work / target_name
+        shutil.copy2(source, dest)
+        result[tag] = dest
+    return result
+
+
+def normalize(addon_src: Path, work: Path) -> tuple[Path, bytes, dict[str, Path]]:
+    """把插件目录重建成 <id>/ 并打包成 <id>-<version>.zip，同时抽出图标。"""
     addon_id, version = read_addon(addon_src / "addon.xml")
     stage_root = work / "stage"
     stage_root.mkdir(parents=True, exist_ok=True)
@@ -173,8 +201,9 @@ def normalize(addon_src: Path, work: Path) -> tuple[Path, bytes]:
         for path in sorted(out_dir.rglob("*")):
             if path.is_file():
                 zf.write(path, path.relative_to(stage_root).as_posix())
-    log(f"标准化 {addon_id} {version} -> {zip_path.name}")
-    return zip_path, (out_dir / "addon.xml").read_bytes()
+    assets = extract_assets(out_dir, work)
+    log(f"标准化 {addon_id} {version} -> {zip_path.name}（图标 {len(assets)} 个）")
+    return zip_path, (out_dir / "addon.xml").read_bytes(), assets
 
 
 def assemble_faststrm(kodi_zip: Path, arm_bin: Path, amd_bin: Path, work: Path) -> Path:
@@ -312,7 +341,7 @@ def main() -> int:
                         zf.extractall(unzip_dir)
                     addon_src = find_addon_dir(unzip_dir)
 
-                zip_path, addon_xml = normalize(addon_src, work)
+                zip_path, addon_xml, assets = normalize(addon_src, work)
                 for dirname in target_dirs:
                     if dirname not in dirs:
                         warn(f"{plugin_id} 目标目录 {dirname} 未在配置中，跳过")
@@ -320,6 +349,9 @@ def main() -> int:
                     dest_dir = ROOT / dirname / plugin_id
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(zip_path, dest_dir / zip_path.name)
+                    # Kodi 列表图标走 <datadir>/<id>/icon.png，必须从包里抽出来放好
+                    for _, source in assets.items():
+                        shutil.copy2(source, dest_dir / source.name)
                     staged[dirname][plugin_id] = (zip_path.name, addon_xml)
 
     for dirname in dirs:
