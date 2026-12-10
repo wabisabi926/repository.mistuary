@@ -198,6 +198,9 @@ def write_index(directory: Path, addon_xmls: list[bytes]) -> None:
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', "<addons>"]
     for raw in addon_xmls:
         text = re.sub(r"^\s*<\?xml[^>]*\?>", "", raw.decode("utf-8"), count=1).strip()
+        # 统一换行：Windows 来源的 addon.xml 可能是 CRLF，混进索引后
+        # .gitattributes 的 eol=lf 会在 checkout 时改掉内容，使 md5 失配
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
         parts.append(text)
     parts.append("</addons>")
     content = "\n".join(parts) + "\n"
@@ -214,6 +217,7 @@ def build_root_index() -> None:
     """根 addons.xml 只列 repository addon 本体，作为引导页。"""
     raw = (REPO_ADDON_DIR / "addon.xml").read_bytes()
     text = re.sub(r"^\s*<\?xml[^>]*\?>", "", raw.decode("utf-8"), count=1).strip()
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     content = f'<?xml version="1.0" encoding="UTF-8"?>\n<addons>\n{text}\n</addons>\n'
     data = content.encode("utf-8")
     (ROOT / "addons.xml").write_bytes(data)
