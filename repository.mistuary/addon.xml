@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.mistuary" name="雾汐插件库" version="1.0.0" provider-name="wabisabi926">
+<addon id="repository.mistuary" name="Mistuary Repository" version="1.0.0" provider-name="wabisabi926">
   <requires>
     <import addon="xbmc.addon" version="17.0.0"/>
   </requires>

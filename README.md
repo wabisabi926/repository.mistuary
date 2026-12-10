@@ -11,7 +11,7 @@ Kodi → 设置 → 插件 → 安装来源 → 添加源，地址填：
 https://wabisabi926.github.io/repository.mistuary/
 ```
 
-名字随意（建议「雾汐插件库」）。然后「从插件库安装」→ 雾汐插件库 →
+名字随意。然后「从插件库安装」→ Mistuary Repository →
 安装 `repository.mistuary` 本体。装好后即可在同一来源里看到全部插件。
 
 ## 收录插件
