@@ -1,0 +1,59 @@
+name: Build repository
+
+# 由插件仓库发版触发，或每天定时重建，也可手动触发。
+# 只把生成的 addons.xml / md5 / 插件 zip 提交回 main，供 GitHub Pages 发布。
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repository-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build repository index
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/build_repo.py
+
+      - name: Verify generated index
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, pathlib, xml.etree.ElementTree as ET
+          root = pathlib.Path('.')
+          for name in ('addons.xml', 'kodi21/addons.xml', 'kodi22/addons.xml'):
+              p = root / name
+              ET.parse(p)
+              expected = hashlib.md5(p.read_bytes()).hexdigest()
+              actual = (p.with_suffix(p.suffix + '.md5')).read_text().strip()
+              assert expected == actual, f'{name} md5 不一致'
+              ids = [a.get('id') for a in ET.parse(p).getroot()]
+              print(f'{name}: {len(ids)} 项 -> {ids}')
+          PY
+
+      - name: Commit generated files
+        run: |
+          set -euo pipefail
+          git add addons.xml addons.xml.md5 kodi21 kodi22 repository.mistuary/*.zip
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='github-actions[bot]@users.noreply.github.com' \
+              commit -m 'chore: rebuild repository index'
+            git push
+          fi

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.mistuary" name="雾汐插件库" version="1.0.0" provider-name="wabisabi926">
+  <requires>
+    <import addon="xbmc.addon" version="17.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Mistuary Repository">
+    <!-- 只按主版本号分流：22.x 走 kodi22，其余（21.x 及更早）走 kodi21 兜底。
+         minversion 用 22.0.0 锁定 22+；21 侧不设 maxversion 当作兜底。
+         RC 版本号（如 22.0-RC1）比较时可能小于 22.0.0 而落到兜底，
+         但 Omega 包在 22 上同样可用，不产生装不上的情况。 -->
+    <dir minversion="22.0.0">
+      <info compressed="false">https://wabisabi926.github.io/repository.mistuary/kodi22/addons.xml</info>
+      <checksum>https://wabisabi926.github.io/repository.mistuary/kodi22/addons.xml.md5</checksum>
+      <datadir>https://wabisabi926.github.io/repository.mistuary/kodi22/</datadir>
+      <hashes>false</hashes>
+    </dir>
+    <dir>
+      <info compressed="false">https://wabisabi926.github.io/repository.mistuary/kodi21/addons.xml</info>
+      <checksum>https://wabisabi926.github.io/repository.mistuary/kodi21/addons.xml.md5</checksum>
+      <datadir>https://wabisabi926.github.io/repository.mistuary/kodi21/</datadir>
+      <hashes>false</hashes>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="zh">雾汐原创插件源：皮肤、辅助脚本、跳过片头、按键映射、FastStrm</summary>
+    <summary lang="en">Mistuary add-ons: skin, helper, skip intro, keymap editor, FastStrm</summary>
+    <description lang="zh">wabisabi926 的原创 Kodi 插件集中分发。按 Kodi 主版本自动选择适配的包：Kodi 22 使用 main 分支皮肤，Kodi 21 使用 Omega 兼容包。添加此源后即可在「从插件库安装」中获取和更新。</description>
+    <description lang="en">Add-ons by wabisabi926. Packages are selected by Kodi major version: main skin for Kodi 22, Omega-compatible for Kodi 21.</description>
+    <platform>all</platform>
+    <license>SEE-README</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

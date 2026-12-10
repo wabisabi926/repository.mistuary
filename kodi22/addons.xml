@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addons>
+<addon id="plugin.video.skipintro" name="Skip Intro" version="1.4.9" provider-name="wabisabi926">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+    </requires>
+    <extension point="xbmc.python.script" library="default.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.service" library="service.py" start="login"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en">Skip intro and credits for TV shows</summary>
+        <summary lang="zh">跳过电视剧片头片尾</summary>
+        <description lang="en">Automatically skip the intro and closing credits of TV shows.
+             Mark the intro end point once per season; a single episode can be marked separately.
+             Markers already synced by Emby for Kodi are used automatically.
+             Bind the record/delete actions to a key in your keymap to mark timestamps during playback.
+         </description>
+         <description lang="zh">自动跳过电视剧的片头和片尾。
+             每季标记一次即可全季生效，个别集可以单独标记。
+             Emby for Kodi 已同步的片头片尾标记会自动使用。
+             在按键映射里绑定记录/删除动作，即可在播放中标记时间点。
+         </description>
+        <disclaimer lang="en">For personal use only</disclaimer>
+        <disclaimer lang="zh">仅供个人使用</disclaimer>
+        <platform>all</platform>
+        <license>Creative Commons Non Commercial 3.0 License</license>
+        <source>https://github.com/wabisabi926/plugin.video.skipintro</source>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="script.keymap" name="Keymap Editor" version="1.6.7" provider-name="wabisabi926,takoi,pkscout">
+	<requires>
+		<import addon="xbmc.python" version="3.0.0"/>
+		<import addon="script.module.defusedxml" version="0.6.0+matrix.1" />
+	</requires>
+	<extension point="xbmc.python.script" library="default.py"/>
+	<extension point="xbmc.addon.metadata">
+		<news>魔改功能：
+- 新增：**自定义动作映射 - 支持添加任意 Kodi action 字符串（如 RunScript、ActivateWindow、SetProperty 等）并绑定按键；**
+- 新增：**音轨、字幕一键映射（仅 Piers 及以上适用）；**
+- 新增：**音轨、字幕一键映射（任意版本 kodi/coreelec 的导火线/地平线/清风 2 复活魔改版系列皮肤适用）；**
+- 新增：**OSD 播放列表一键映射（任意版本 kodi/coreelec 的导火线/地平线/清风 2 复活版系列皮肤适用）；**		
+- 新增：**剧集跳过片头片尾的"记录当前时间为跳过点 (片头/片尾)"/"删除当前剧集的跳过点记录"映射（任意版本适用）；**
+  跳过片头片尾功能需要先安装 跳过片头片尾插件： https://github.com/wabisabi926/plugin.video.skipintro
+	</news>
+		<assets>
+        	<icon>icon.png</icon>
+        </assets>
+		<platform>all</platform>
+		<license>GPL-3.0-only</license>
+		<forum>https://forum.kodi.tv/showthread.php?tid=168767</forum>
+		<source>https://github.com/pkscout/script.keymap</source>
+		<summary lang="da_DK">Et redigeringsværktøj for keymap-filer</summary>
+		<summary lang="de_DE">Ein Editor für Keymap-Dateien</summary>
+		<summary lang="en_GB">An editor for keymap files</summary>
+		<summary lang="es_ES">Un editor de archivos de asignación de teclas</summary>
+		<summary lang="et_EE">Nupuasetuse redaktor</summary>
+		<summary lang="fi_FI">Editori keymap-näppäinmääritystiedostoille</summary>
+		<summary lang="fr_FR">Un éditeur de fichiers de définition de clavier</summary>
+		<summary lang="hr_HR">Uređivač datoteka s rasporedom tipki</summary>
+		<summary lang="hu_HU">Távvezérlő fájlok kezelője</summary>
+		<summary lang="it_IT">Un editor per i file keymap</summary>
+		<summary lang="ko_KR">키맵 파일용 편집기</summary>
+		<summary lang="nl_NL">Een editor voor keymap-bestanden</summary>
+		<summary lang="pt_BR">Um editor para arquivos de mapa de teclado</summary>
+		<summary lang="ro_RO">Un editor pentru fișiere de asociere a tastelor</summary>
+		<summary lang="ru_RU">Редактор файлов раскладки клавиатуры</summary>
+		<summary lang="sk_SK">Editor keymap súborov</summary>
+		<summary lang="sv_SE">En redigerare för tangentbordsfiler</summary>
+		<summary lang="zh_CN">一个键映射文件的编辑器</summary>
+		<description lang="da_DK">Keymap Editor er en GUI til konfiguration af mappinger for fjernbetjeninger, tastatur og andre input, der understøttes af Kodi. Bemærk: eksisterende brugerdefinerede nøglemappinger vil blive omdøbt til .bak.</description>
+		<description lang="de_DE">Keymap Editor ist eine grafische Oberfläche zum Konfigurieren von Tastenzuordnungen für Fernbedienungen, Tastaturen und anderen von Kodi unterstützten Eingabegeräten. Hinweis: Existierende benutzerdefinierte Tastenzuordnungen werden zu .bak umbenannt.</description>
+		<description lang="en_GB">Keymap Editor is a GUI for configuring mappings for remotes, keyboard and other inputs supported by Kodi.</description>
+		<description lang="es_ES">Keymap Editor es una interfaz gráfica para configurar mapeados de teclas para mandos a distancia, teclados y otros métodos de entrada soportados por Kodi. Nota: Cualquier mapeado existente será renombrado por .bak.</description>
+		<description lang="et_EE">Keymap Editor vahend kaugjuhtimispultide, klaviatuuri ja muude Kodi toetatavate sisendite nupuasetuste seadistamiseks. Märkus. Olemasolevad kasutaja määratletud nupuasetused salvestatakse faili .bak.</description>
+		<description lang="fi_FI">Keymap-näppäinmäärityseditori on graafinen käyttöliittymä kaukosäätimien, näppäimistöjen ja muiden Kodin tukemien syöttölaitteiden näppäinten määritykseen. Huomioi: Käyttäjän aiempien näppäinmääritystiedostojen nimiin lisätään .bak-pääte.</description>
+		<description lang="fr_FR">Keymap Editor est une interface graphique permettant de configurer les correspondances de touches pour les télécommandes, les claviers et les autres entrées prises en charge par Kodi. Remarque : les correspondances de touches existantes définies par l&apos;utilisateur seront renommées en .bak.</description>
+		<description lang="hr_HR">Uređivač datoteka s rasporedom tipki je grafičko sučelje za podešavanje mapiranja za daljinske upravljače, tipkovnice i ostale ulazne uređaje podržane Kodijem. Napomena: Postojeće korisnički određeno mapiranje će biti preimenovano u .bak.</description>
+		<description lang="hu_HU">A Keymap Editor egy grafikus felhasználói felület a távvezérlők, a billentyűzet és a Kodi által támogatott egyéb bemenetek konfigurálásához. Megjegyzés: a meglévő, felhasználó által definiált keymap fájlok át lesznek nevezve .bak -ra.</description>
+		<description lang="it_IT">Keymap Editor è una GUI per la configurazione di mappature per telecomandi, tastiere e altri input supportati da Kodi. Nota: le mappature delle chiavi definite dall&apos;utente esistenti verranno rinominate in .bak.</description>
+		<description lang="ko_KR">키맵 편집기는 Kodi에서 지원하는 리모컨, 키보드 및 기타 입력에 대한 매핑을 구성하기 위한 GUI입니다. 참고: 기존 사용자 정의 키 매핑은 .bak으로 이름이 바뀝니다.</description>
+		<description lang="nl_NL">Keymap Editor is een GUI voor het configureren van toewijzingen voor afstandsbedieningen, toetsenbord en andere invoer die door Kodi wordt ondersteund. Opmerking: bestaande door de gebruiker gedefinieerde toetstoewijzingen worden hernoemd naar .bak.</description>
+		<description lang="pt_BR">Keymap Editor é uma GUI para configurar mapeamentos para controles remotos, teclado e outras entradas suportadas pelo Kodi. Nota: os mapeamentos de teclas existentes definidos pelo usuário serão renomeados para .bak.</description>
+		<description lang="ro_RO">Editorul asocierilor tastelor este o interfață grafică pentru configurarea asocierilor tastelor pentru telecomenzi, tastaturi și alte metode de intrare sprijinite de Kodi. Atenție: asociere definite de utilizator deja existente vor fi redenumite în .bak.</description>
+		<description lang="ru_RU">Keymap Editor - это графический интерфейс для настройки привязки клавиш пультов, клавиатуры и других устройств ввода, поддерживаемых Kodi. Примечание: существующие пользовательские привязки клавиш будут переименованы в .bak.</description>
+		<description lang="sk_SK">Keymap Editor je grafický nástroj na nastavovanie mapovania tlačidiel diaľkových ovládačov, klávesníc a iných vstupných zariadení podporovaných Kodi. Poznámka: k existujúcim používateľom definovaným mapovaniam bude pridaná prípona .bak.</description>
+		<description lang="sv_SE">Redigerare för tangentbordsfiler är ett grafiskt gränssnitt för att konfigurera mappningar för fjärrkontroller, tangentbord och andra ingångar som stöds av Kodi. Obs: befintliga användardefinierade tangentmappningar kommer att döpas om till .bak.</description>
+		<description lang="zh_CN">键映射编辑器是一个用于配置 Kodi 支持的遥控器、键盘和其他输入设备的功能映射的图形界面。注意：现有的用户定义键映射将重命名为.bak。</description>
+	</extension>
+</addon>
+<addon id="script.mistuary.helper"
+       name="Mistuary Helper"
+       version="0.6.4"
+       provider-name="wabisabi926">
+    <requires>
+        <import addon="xbmc.python" version="3.0.1"/>
+        <!-- 背景色光底要跑高斯模糊。Kodi 22 起系统 Python 自带 Pillow，
+             这个模块只剩一个空壳；Kodi 19/20/21 上它才真正提供 lib。
+             两边都声明，跨版本零成本，且不涉及 TMDbHelper。 -->
+        <import addon="script.module.pil" version="1.1.7"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <!-- provides=video：搜索结果要作为视频目录被 Kodi 识别。
+             没有它，plugin:// 路径仍能打开，但 content type 未知，
+             皮肤容器的 Content(movies) 判断会失效。 -->
+        <provides>video</provides>
+    </extension>
+    <!-- 同时声明 script：皮肤的 RunScript 动作（评分、设置桥、记录维护）走脚本模式，
+         否则 Kodi 会警告 "RunScript called for a non-script addon"。 -->
+    <extension point="xbmc.python.script" library="default.py">
+        <provides>executable</provides>
+    </extension>
+    <!-- 常驻服务：播放列表补全 + 文件播放记录。
+         10003 焦点轮询只查内存，进度写 resume.db；不写 MyVideos/原生续播点。 -->
+    <extension point="xbmc.service" library="service.py"/>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_gb">Required by the Mistuary skin: server-side search, Douban ratings, playlist completion, file resume and library covers</summary>
+        <summary lang="zh_cn">Mistuary 皮肤的必需组件：服务端搜索、豆瓣评分、播放列表补全、文件播放记录与媒体库封面</summary>
+        <description lang="en_gb">Required by the Mistuary skin (hard dependency). Search uses the Emby server, so Chinese titles, original titles, full pinyin and initials work like in the Emby app. Douban ratings are read from the StrmAssistant Emby plugin first, falling back to the public Douban API. Library episodes are completed by season or next season; the file manager only completes episode files and music, never movies. Custom movie and TV panels follow Kodi's native select and play actions. File playback resume only records the file manager (10003) and never writes Kodi's native resume point. Library covers are synced locally for the home screen.</description>
+        <description lang="zh_cn">Mistuary 皮肤的必需组件（addon.xml 硬依赖）。搜索走 Emby 服务端，支持中文标题、原名、全拼和首字母；详情页豆瓣评分优先从 StrmAssistant 插件读取，失败再回退豆瓣公开接口；媒体库剧集按季或跨季补全，文件管理器只补剧集文件或音乐，电影不补全；自定义电影 / 电视剧面板服从 Kodi 原生选择与播放动作。文件播放记录只记文件管理器（10003）的播放位置，不写 Kodi 原生续播点；媒体库封面同步到本地供首页使用。</description>
+        <disclaimer lang="zh_cn">只在本地读取 Emby 插件的服务器配置，令牌不会写入日志或缓存。</disclaimer>
+        <language></language>
+        <platform>all</platform>
+        <license>GPL-3.0-only</license>
+        <!-- 图标 / 背景由 tools/gen_assets.py 生成到 resources/。
+             <assets> 必须放在 xbmc.addon.metadata 这个 extension 内部 ——
+             放到 extension 外面 Kodi 不解析，只能靠 addon 根目录的同名
+             icon.png / fanart.jpg 兜底，一旦根目录没有就全空。 -->
+        <assets>
+            <icon>resources/icon.png</icon>
+            <fanart>resources/fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+<addon id="service.faststrm" name="FastStrm Service" version="1.5.12" provider-name="wabisabi926">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py" start="startup"/>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="zh_CN">FastStrm 让 115 网盘和你的播放器真正「同步」</summary>
+    <summary lang="en_GB">FastStrm syncs your 115 cloud drive with your player</summary>
+    <description lang="zh_CN">在 CoreELEC / Linux (ARM64 / x86_64) 后台静默运行 FastStrm，让 115 网盘和你的播放器真正「同步」：播放时直连 115 CDN 流式传输，不下载任何东西、4K 秒开、不占硬盘；10 秒感知网盘增删改，新上传自动生成 .strm，删除自动清理；扫码登录零配置，Cookie 过期还能一键刷新；无需外置 NAS 或电脑。</description>
+    <description lang="en_GB">Run FastStrm daemon in CoreELEC / Linux to keep your 115 cloud drive and player in sync: stream directly from the 115 CDN without downloading, auto-generate .strm files within seconds, QR-code login with zero config, no external NAS or PC required.</description>
+    <platform>linux</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>
+<addon id="skin.mistuary" name="Mistuary" version="2.4.8" provider-name="wabisabi926">
+	<requires>
+		<import addon="xbmc.gui" version="5.18.0"/>
+		<import addon="script.mistuary.helper" version="0.6.4"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+		<res width="2160" height="1080" aspect="18:9" default="false" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0, MIT, SIL OFL 1.1</license>
+		<forum>https://github.com/wabisabi926/skin.mistuary/issues</forum>
+		<source>https://github.com/wabisabi926/skin.mistuary</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart.jpg</fanart>
+		</assets>
+		<summary lang="zh">雾汐｜Kodi 22 轻量透明皮肤，需 Mistuary Helper；搭配 Emby for Kodi NextGen 可自动同步媒体库</summary>
+		<summary lang="en">Lightweight transparent skin for Kodi 22, requires Mistuary Helper; syncs your Emby library with Emby for Kodi NextGen</summary>
+		<description lang="zh">基于 Estuary N 改造的小而美皮肤，需要 Kodi 22 及以上。
+硬依赖 Mistuary Helper，请先安装插件再切换皮肤。
+
+搭配 Emby for Kodi Next Gen（E4KNG）并登录，媒体库整体同步进 Kodi：
+电影、剧集、季、集、评分与库封面开箱即用。
+
+Mistuary Helper 提供：详情页豆瓣评分、媒体库封面同步、
+播放列表补全（媒体库剧集按季 / 跨季，文件管理器只补剧集 / 音乐，电影不补全）
+与文件播放记录（不写 Kodi 原生续播点）。自定义电影 / 电视剧面板服从 Kodi 原生选择与播放动作。
+
+搜索走 Emby 服务端，支持中文 / 原名 / 全拼 / 首字母 / 英文人名 / 类型；
+搜索页支持全键盘输入与手机 App 文本注入。
+评分胶囊支持 TMDb / IMDb / 豆瓣，主评分四档可选，一行最多两颗；
+技术标识按分辨率 / HDR / 杜比视界档位 / 编码 / 声道图标化。
+
+电视剧季视图即剧集详情版式，季标签与本季集卡片同屏。
+透黑 / 透白双主题，页面 / 弹窗 / 播放中三档透明度各 6 级；
+16:9 / 18:9 两种屏幕比例自适应（其他比例由 Kodi 缩放），另有音乐黑胶模式与电源菜单。</description>
+		<description lang="en">A compact, polished skin built on Estuary N. Requires Kodi 22 or newer.
+Hard dependency on the Mistuary Helper add-on - install it before switching skins.
+
+With Emby for Kodi Next Gen installed and signed in, your library syncs into Kodi:
+movies, shows, seasons, episodes, ratings and library covers work out of the box.
+
+Mistuary Helper provides Douban ratings in the video info dialog, library cover sync,
+playlist completion (library episodes by season / next season; file-manager episodes and
+music by folder; movies are never completed), and file playback resume without touching
+Kodi's native resume points. Custom movie and TV panels follow Kodi's native select and play actions.
+
+Search runs on the Emby server and matches Chinese titles, original titles, full pinyin,
+initials, English names and genres; the search page supports full keyboard input and
+text injection from mobile apps.
+Ratings from TMDb / IMDb / Douban, up to two capsules per row; technical flags are shown
+as icons (resolution, HDR, Dolby Vision profile, codecs, channels).
+
+TV seasons open in a detail-style page with season tabs and episode cards on one screen.
+Dark and light transparent themes with six levels each for pages, popups and playback;
+16:9 and 18:9 aspect ratios supported (other ratios scale via Kodi), plus a vinyl mode and a power menu.</description>
+		<disclaimer lang="en_GB">Weather, radio and game browsing surfaces are intentionally omitted.</disclaimer>
+		<disclaimer lang="zh_CN">本皮肤有意省略天气、电台和游戏浏览界面。</disclaimer>
+	</extension>
+</addon>
+</addons>

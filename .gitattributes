@@ -1,0 +1,10 @@
+# 索引与校验文件必须保持 LF，否则 CI checkout 后 md5 与内容不符
+*.xml text eol=lf
+*.md5 text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.zip binary
+*.png binary
+*.jpg binary

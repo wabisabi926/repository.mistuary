@@ -1,0 +1,57 @@
+{
+  "repository": {
+    "id": "repository.mistuary",
+    "name": "雾汐插件库",
+    "name_en": "Mistuary Repository",
+    "version": "1.0.0",
+    "provider": "wabisabi926"
+  },
+  "kodi_dirs": [
+    { "dir": "kodi21", "major": 21, "label": "Kodi 21 (Omega)" },
+    { "dir": "kodi22", "major": 22, "label": "Kodi 22" }
+  ],
+  "plugins": [
+    {
+      "id": "skin.mistuary",
+      "mode": "release",
+      "repo": "wabisabi926/skin.mistuary",
+      "variants": [
+        { "tag": "v2.4.8", "dirs": ["kodi22"] },
+        { "tag": "v2.4.8-Omega", "dirs": ["kodi21"] }
+      ]
+    },
+    {
+      "id": "script.mistuary.helper",
+      "mode": "release",
+      "repo": "wabisabi926/script.mistuary.helper",
+      "fix_root": true,
+      "variants": [
+        { "tag": "latest", "dirs": ["kodi21", "kodi22"] }
+      ]
+    },
+    {
+      "id": "plugin.video.skipintro",
+      "mode": "release",
+      "repo": "wabisabi926/plugin.video.skipintro",
+      "variants": [
+        { "tag": "latest", "dirs": ["kodi21", "kodi22"] }
+      ]
+    },
+    {
+      "id": "script.keymap",
+      "mode": "source",
+      "repo": "wabisabi926/script.keymap",
+      "variants": [
+        { "tag": "latest", "dirs": ["kodi21", "kodi22"] }
+      ]
+    },
+    {
+      "id": "service.faststrm",
+      "mode": "faststrm_universal",
+      "repo": "wabisabi926/faststrm",
+      "variants": [
+        { "tag": "latest", "dirs": ["kodi21", "kodi22"] }
+      ]
+    }
+  ]
+}
