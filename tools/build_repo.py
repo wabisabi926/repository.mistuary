@@ -27,7 +27,7 @@ import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
-from pathlib import Path
+from pathlib import PurePosixPath, Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "tools" / "plugins.json"
@@ -162,9 +162,9 @@ def clean_tree(src: Path, dst: Path) -> None:
 def extract_assets(addon_dir: Path, work: Path) -> dict[str, Path]:
     """按 addon.xml 的 <assets> 抽取图标，统一落到 work/icon.png、work/fanart.jpg。
 
-    Kodi 源在列表里读的是 <datadir>/<addon id>/icon.png 这种固定文件名，
-    不看 addon.xml 里写的相对路径（皮肤是 resources/icon.png，helper 也是），
-    所以必须抽出来重命名放好，否则从源安装的插件全都没图标。
+    Kodi 源列表按 <assets> 里的相对路径拼到 <artdir>/<addon id>/ 下读取；
+    仓库目录只放根目录 icon.png / fanart.jpg，因此还需要让 addons.xml 指向根目录。
+    这里只负责抽出实际文件，索引路径改写由 normalize_index_assets() 完成。
     """
     result: dict[str, Path] = {}
     addon_xml = addon_dir / "addon.xml"
@@ -187,6 +187,29 @@ def extract_assets(addon_dir: Path, work: Path) -> dict[str, Path]:
     return result
 
 
+def normalize_index_assets(addon_xml: bytes, assets: dict[str, Path]) -> bytes:
+    """只改 addons.xml 的 <assets> 路径，指向仓库里的根目录图标文件。
+
+    插件包里的 addon.xml 保持原样；仓库列表已经把 resources/icon.png 等文件
+    抽到 <datadir>/<addon id>/icon.png，所以索引必须同步改名，否则 Kodi 会
+    去请求不存在的 <addon id>/resources/icon.png。
+    """
+    text = addon_xml.decode("utf-8")
+    for tag, target in (("icon", "icon.png"), ("fanart", "fanart.jpg")):
+        if tag not in assets:
+            continue
+        pattern = re.compile(rf"(<{tag}\s*>)\s*([^<]+?)\s*(</{tag}>)")
+
+        def replace(match: re.Match[str]) -> str:
+            value = match.group(2).strip().replace("\\", "/").lstrip("/")
+            if PurePosixPath(value).name != target:
+                return match.group(0)
+            return f"{match.group(1)}{target}{match.group(3)}"
+
+        text = pattern.sub(replace, text)
+    return text.encode("utf-8")
+
+
 def normalize(addon_src: Path, work: Path) -> tuple[Path, bytes, dict[str, Path]]:
     """把插件目录重建成 <id>/ 并打包成 <id>-<version>.zip，同时抽出图标。"""
     addon_id, version = read_addon(addon_src / "addon.xml")
@@ -202,8 +225,12 @@ def normalize(addon_src: Path, work: Path) -> tuple[Path, bytes, dict[str, Path]
             if path.is_file():
                 zf.write(path, path.relative_to(stage_root).as_posix())
     assets = extract_assets(out_dir, work)
+    addon_xml = (out_dir / "addon.xml").read_bytes()
+    index_xml = normalize_index_assets(addon_xml, assets)
+    if index_xml != addon_xml:
+        log(f"{addon_id} 索引资源路径已指向根目录图标")
     log(f"标准化 {addon_id} {version} -> {zip_path.name}（图标 {len(assets)} 个）")
-    return zip_path, (out_dir / "addon.xml").read_bytes(), assets
+    return zip_path, index_xml, assets
 
 
 def assemble_faststrm(kodi_zip: Path, arm_bin: Path, amd_bin: Path, work: Path) -> Path:
@@ -261,7 +288,13 @@ def pack_repository(config: dict) -> None:
     with tempfile.TemporaryDirectory() as td:
         work = Path(td)
         out = work / rid
-        shutil.copytree(REPO_ADDON_DIR, out)
+        out.mkdir(parents=True)
+        # 只带 Kodi 需要的三个文件。之前用 copytree 会把上一次生成的 zip
+        # 一起复制进去，造成包里套包（705K vs 正常的 432K）。
+        for name in ("addon.xml", "icon.png", "fanart.jpg"):
+            source = REPO_ADDON_DIR / name
+            if source.is_file():
+                shutil.copy2(source, out / name)
         zip_path = REPO_ADDON_DIR / f"{rid}-{version}.zip"
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
             for path in sorted(out.rglob("*")):
@@ -341,7 +374,7 @@ def main() -> int:
                         zf.extractall(unzip_dir)
                     addon_src = find_addon_dir(unzip_dir)
 
-                zip_path, addon_xml, assets = normalize(addon_src, work)
+                zip_path, index_xml, assets = normalize(addon_src, work)
                 for dirname in target_dirs:
                     if dirname not in dirs:
                         warn(f"{plugin_id} 目标目录 {dirname} 未在配置中，跳过")
@@ -349,10 +382,10 @@ def main() -> int:
                     dest_dir = ROOT / dirname / plugin_id
                     dest_dir.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(zip_path, dest_dir / zip_path.name)
-                    # Kodi 列表图标走 <datadir>/<id>/icon.png，必须从包里抽出来放好
+                    # Kodi 列表按 addons.xml 的 <assets> 路径取图，索引已指向根目录图标
                     for _, source in assets.items():
                         shutil.copy2(source, dest_dir / source.name)
-                    staged[dirname][plugin_id] = (zip_path.name, addon_xml)
+                    staged[dirname][plugin_id] = (zip_path.name, index_xml)
 
     for dirname in dirs:
         directory = ROOT / dirname

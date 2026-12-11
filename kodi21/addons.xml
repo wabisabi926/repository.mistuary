@@ -131,8 +131,8 @@
              放到 extension 外面 Kodi 不解析，只能靠 addon 根目录的同名
              icon.png / fanart.jpg 兜底，一旦根目录没有就全空。 -->
         <assets>
-            <icon>resources/icon.png</icon>
-            <fanart>resources/fanart.jpg</fanart>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
         </assets>
     </extension>
 </addon>
@@ -171,8 +171,8 @@
 		<forum>https://github.com/wabisabi926/skin.mistuary/issues</forum>
 		<source>https://github.com/wabisabi926/skin.mistuary</source>
 		<assets>
-			<icon>resources/icon.png</icon>
-			<fanart>resources/fanart.jpg</fanart>
+			<icon>icon.png</icon>
+			<fanart>fanart.jpg</fanart>
 		</assets>
 		<summary lang="zh">雾汐｜Kodi 21 和 22 轻量透明皮肤，需 Mistuary Helper；搭配 Emby for Kodi NextGen 可自动同步媒体库</summary>
 		<summary lang="en">Lightweight transparent skin for Kodi 21 and 22, requires Mistuary Helper; syncs your Emby library with Emby for Kodi NextGen</summary>

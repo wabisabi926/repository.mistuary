@@ -75,8 +75,9 @@ LibreELEC Generic（x86_64）装的是同一个包。代价是包体约 20MB。
 1. 按 tag 从各仓库 Release 拉资产（`latest` 取最新正式版）
 2. 解压，读包内 addon.xml 的真实 id/version，顶层目录统一重建成 `<id>/`
 3. 改名为 `<id>-<version>.zip`（Kodi 按 addon.xml 的 version 拼下载路径）
-4. 为每个 kodi 目录生成 `addons.xml` 和 `addons.xml.md5`
-5. 重新打包 repository addon 本体
+4. 把 `resources/` 里的图标抽到插件目录根部，并同步改写 `addons.xml` 的 `<assets>` 路径
+5. 为每个 kodi 目录生成 `addons.xml` 和 `addons.xml.md5`
+6. 重新打包 repository addon 本体
 
 CI（`.github/workflows/build.yml`）每天 02:00 UTC 跑一次，也可在 Actions 页
 手动触发；有新插件发版时也可以在原插件仓库发版后手动跑一次。生成的索引
