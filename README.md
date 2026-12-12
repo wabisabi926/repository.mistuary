@@ -70,6 +70,19 @@ LibreELEC Generic（x86_64）装的是同一个包。代价是包体约 20MB。
 - `mode: faststrm_universal`：专用组装（arm64 包框架 + 两种架构二进制）
 - `fix_root: true`：上游 zip 顶层目录带版本号时（如 helper），标准化时会自动重建，无需额外处理
 
+`tag` 三种写法：
+
+- 具体 tag（如 `v2.4.8`）：固定版本，不随上游发版变化，用于需要锁版的场景
+- `latest`：取上游标为 latest 的正式版（皮肤 main 包走这个）
+- `latest-<后缀>`：列出全部 Release，取 tag 以该后缀结尾且版本号最大的正式版。
+  皮肤的 Omega 包由上游以 `make_latest=false` 发布，不会出现在 `/releases/latest`，
+  所以用 `latest-Omega` 单独跟。
+
+解析出的具体 tag 会用作本地 cache 的文件名，因此 `latest` 不会卡在第一次下载的包上。
+
+皮肤的两条 variant 现在都是动态 tag：main 和 Omega 各自跟进上游最新正式版，
+不用每次发版手动改 `plugins.json`。
+
 构建脚本 `tools/build_repo.py` 做这些事：
 
 1. 按 tag 从各仓库 Release 拉资产（`latest` 取最新正式版）
@@ -80,8 +93,35 @@ LibreELEC Generic（x86_64）装的是同一个包。代价是包体约 20MB。
 6. 重新打包 repository addon 本体
 
 CI（`.github/workflows/build.yml`）每天 02:00 UTC 跑一次，也可在 Actions 页
-手动触发；有新插件发版时也可以在原插件仓库发版后手动跑一次。生成的索引
-提交回 main，GitHub Pages 自动发布。
+手动触发，或由上游发版后通过 `repository_dispatch` 触发。生成的索引提交回
+main，GitHub Pages 自动发布。
+
+皮肤 main / Omega 发版后默认要等下一次定时构建才会进索引（最长约 24 小时）。
+想做到发版即更新，需在皮肤仓库 `wabisabi926/skin.mistuary` 的
+`.github/workflows/release.yml` 末尾（`Upload to release` 之后）补一步：
+
+```yaml
+      - name: Notify repository rebuild
+        if: steps.check.outputs.changed == 'true' || github.event.inputs.force == 'true'
+        env:
+          REPO_SYNC_TOKEN: ${{ secrets.REPO_SYNC_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}${{ steps.meta.outputs.suffix }}
+        run: |
+          set -euo pipefail
+          if [ -z "${REPO_SYNC_TOKEN}" ]; then
+            echo "::warning::未配置 REPO_SYNC_TOKEN，跳过自动通知"
+            exit 0
+          fi
+          curl -sS -o /dev/null -w '%{http_code}' -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${REPO_SYNC_TOKEN}" \
+            https://api.github.com/repos/wabisabi926/repository.mistuary/dispatches \
+            -d '{"event_type":"skin-release"}'
+```
+
+`REPO_SYNC_TOKEN` 需在本仓库配置一个对 `repository.mistuary` 有 write 权限的
+PAT（GitHub 自带的 `github.token` 无法跨仓库发 dispatch）。改好的完整 workflow
+已放在本地 `.workbuddy/tmp/skin-release.yml`，可直接复制上传。
 
 本地调试（本机网络受限时用缓存）：
 

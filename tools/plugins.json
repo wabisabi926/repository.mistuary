@@ -16,8 +16,8 @@
       "mode": "release",
       "repo": "wabisabi926/skin.mistuary",
       "variants": [
-        { "tag": "v2.4.8", "dirs": ["kodi22"] },
-        { "tag": "v2.4.8-Omega", "dirs": ["kodi21"] }
+        { "tag": "latest", "dirs": ["kodi22"] },
+        { "tag": "latest-Omega", "dirs": ["kodi21"] }
       ]
     },
     {

@@ -12,6 +12,9 @@
   - 无论上游 zip 顶层叫什么，统一重建成 <addon id>/ 并改名为 <id>-<version>.zip，
     因为 Kodi 按 addon.xml 的 version 拼下载路径。
   - 版本分流只按主版本号：kodi22 用 minversion=22.0.0，kodi21 用 maxversion=21.9999。
+  - tag 支持 latest / latest-<后缀>：前者取上游 make_latest 的 Release，后者列出
+    全部 Release 取 tag 以「-<后缀>」结尾且版本号最大的正式版（皮肤 Omega 用这个）。
+    解析出的具体 tag 同时作为 cache key，避免 latest 命中旧缓存。
 """
 from __future__ import annotations
 
@@ -83,10 +86,50 @@ def pick(assets: list, *patterns: str) -> dict | None:
     return None
 
 
+def version_tuple(tag: str) -> tuple[int, ...]:
+    """从 tag 里抽出所有数字段作为版本键：v2.4.12-Omega -> (2, 4, 12)。"""
+    nums = re.findall(r"\d+", tag)
+    return tuple(int(n) for n in nums) if nums else (0,)
+
+
+def resolve_latest(repo: str, tag: str, token: str | None) -> dict | None:
+    """解析 latest / latest-<后缀> 为具体的 Release。
+
+    - latest            -> 等同 /releases/latest（上游把 main 标为 make_latest）
+    - latest-<suffix>   -> 列出全部 Release，取 tag 以 <suffix> 结尾且版本号最大的
+      正式版；皮肤 Omega 就是这么发的（make_latest=false，不会进 /latest）。
+    返回 None 表示没找到符合条件的 Release，调用方应跳过该变体。
+    """
+    if tag == "latest":
+        return gh_api(f"/repos/{repo}/releases/latest", token)
+    suffix = tag[len("latest-"):] if tag.startswith("latest-") else None
+    if not suffix:
+        warn(f"未知的动态 tag：{tag}")
+        return None
+    releases = gh_api(f"/repos/{repo}/releases?per_page=100", token)
+    candidates = [
+        r for r in releases
+        if not r.get("draft")
+        and not r.get("prerelease")
+        and (r.get("tag_name") or "").endswith(suffix)
+    ]
+    if not candidates:
+        warn(f"{repo} 没有以 {suffix} 结尾的正式版 Release")
+        return None
+    chosen = max(candidates, key=lambda r: version_tuple(r["tag_name"]))
+    log(f"动态 tag {tag} -> {chosen['tag_name']}")
+    return chosen
+
+
 def stage(plugin_id: str, tag: str, index: int, assets: list | None, token: str | None,
           repo: str | None = None, resolved_tag: str | None = None) -> Path | None:
-    """按逻辑序号把资产落到 cache/：0=主包，1=arm64 二进制，2=amd64 二进制。"""
-    dest = CACHE_DIR / f"{plugin_id}--{tag}--{index}.zip"
+    """按逻辑序号把资产落到 cache/：0=主包，1=arm64 二进制，2=amd64 二进制。
+
+    cache key 用解析后的具体 tag，不要用字面量 latest —— 否则上游发新版后
+    在线构建仍会命中旧缓存，等于永远停在第一次下载的版本。
+    """
+    cache_tag = resolved_tag or tag
+    dest = CACHE_DIR / f"{plugin_id}--{cache_tag}--{index}.zip"
     if dest.exists():
         log(f"cache 命中 {dest.name}")
         return dest
@@ -336,11 +379,13 @@ def main() -> int:
             if not args.offline:
                 release = None
                 try:
-                    release = gh_api(
-                        f"/repos/{plugin['repo']}/releases/latest" if tag == "latest"
-                        else f"/repos/{plugin['repo']}/releases/tags/{tag}",
-                        token,
-                    )
+                    if tag == "latest" or tag.startswith("latest-"):
+                        release = resolve_latest(plugin["repo"], tag, token)
+                    else:
+                        release = gh_api(
+                            f"/repos/{plugin['repo']}/releases/tags/{tag}",
+                            token,
+                        )
                 except Exception as exc:
                     warn(f"{plugin_id} {tag} 取 Release 失败：{exc}")
                 if release:
@@ -356,9 +401,12 @@ def main() -> int:
             with tempfile.TemporaryDirectory(prefix=f"repo-{plugin_id}-") as td:
                 work = Path(td)
                 if mode == "faststrm_universal":
-                    kodi_zip = stage(plugin_id, tag, 0, assets, token)
-                    arm_bin = stage(plugin_id, tag, 1, assets, token)
-                    amd_bin = stage(plugin_id, tag, 2, assets, token)
+                    kodi_zip = stage(plugin_id, tag, 0, assets, token,
+                                     resolved_tag=resolved_tag)
+                    arm_bin = stage(plugin_id, tag, 1, assets, token,
+                                    resolved_tag=resolved_tag)
+                    amd_bin = stage(plugin_id, tag, 2, assets, token,
+                                    resolved_tag=resolved_tag)
                     if not (kodi_zip and arm_bin and amd_bin):
                         warn(f"{plugin_id} {tag} 资产不全，跳过")
                         continue
