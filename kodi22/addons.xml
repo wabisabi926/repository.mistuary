@@ -156,7 +156,7 @@
     </assets>
   </extension>
 </addon>
-<addon id="skin.mistuary" name="Mistuary" version="2.4.8" provider-name="wabisabi926">
+<addon id="skin.mistuary" name="Mistuary" version="2.4.12" provider-name="wabisabi926">
 	<requires>
 		<import addon="xbmc.gui" version="5.18.0"/>
 		<import addon="script.mistuary.helper" version="0.6.4"/>
