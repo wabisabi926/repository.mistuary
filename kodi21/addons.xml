@@ -94,7 +94,7 @@
 </addon>
 <addon id="script.mistuary.helper"
        name="Mistuary Helper"
-       version="0.6.5"
+       version="0.6.6"
        provider-name="wabisabi926">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>

@@ -94,7 +94,7 @@
 </addon>
 <addon id="script.mistuary.helper"
        name="Mistuary Helper"
-       version="0.6.5"
+       version="0.6.6"
        provider-name="wabisabi926">
     <requires>
         <import addon="xbmc.python" version="3.0.1"/>
@@ -156,10 +156,10 @@
     </assets>
   </extension>
 </addon>
-<addon id="skin.mistuary" name="Mistuary" version="2.5.0" provider-name="wabisabi926">
+<addon id="skin.mistuary" name="Mistuary" version="2.5.1" provider-name="wabisabi926">
 	<requires>
 		<import addon="xbmc.gui" version="5.18.0"/>
-		<import addon="script.mistuary.helper" version="0.6.5"/>
+		<import addon="script.mistuary.helper" version="0.6.6"/>
 	</requires>
 	<extension point="xbmc.gui.skin" debugging="false">
 		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
